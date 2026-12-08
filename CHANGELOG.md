@@ -1,3 +1,12 @@
+Unreleased
+==========
+
+* Add `Metadata::is_empty` and a `Default` implementation for
+  `OpenOptions`.
+* Include the underlying I/O error in `Error`'s message. Previously
+  `Error::to_string` omitted the reason.
+* Fix Markdown list rendering and several typos in the documentation.
+
 3.0.0
 =====
 This release of walkdir corresponds to a complete
