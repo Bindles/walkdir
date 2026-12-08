@@ -35,7 +35,9 @@ struct Cli {
 enum Buffering {
     /// Use line buffering on a terminal and block buffering otherwise.
     Auto,
+    /// Flush after each line.
     Line,
+    /// Flush when the output buffer is full.
     Block,
 }
 
@@ -342,8 +344,8 @@ impl Output {
         self.failed = true;
         let mut stderr = io::stderr().lock();
         let message = match path {
-            Some(path) => format!("walkdir-list: {}: {err:#}", path.display()),
-            None => format!("walkdir-list: {err:#}"),
+            Some(path) => format!("walkdir-list: {}: {err}", path.display()),
+            None => format!("walkdir-list: {err}"),
         };
         let message = message.replace('\r', "\\r").replace('\n', "\\n");
         let _ = writeln!(stderr, "{message}");

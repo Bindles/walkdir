@@ -585,7 +585,7 @@ fn follow_links_broken() {
                     tmpdir.snapshot().recursive(&mut cursor),
                     @r#"
                     dir "root"
-                      error "./root/broken: i/o error for operation: NotFound"
+                      error "./root/broken: i/o error: NotFound"
                       file "root/z"
                     "#,
                 );
@@ -2370,7 +2370,7 @@ fn missing_root_path() {
                     .build(&root);
             insta::assert_snapshot!(
                 tmpdir.snapshot().recursive(&mut cursor),
-                @r#"error "./missing: i/o error for operation: NotFound""#,
+                @r#"error "./missing: i/o error: NotFound""#,
             );
             assert!(cursor.next().is_none());
         }
@@ -2443,7 +2443,7 @@ fn paths_after_failed_descent() {
                     dir "."
                       file "a"
                       dir "blocked"
-                      error "./blocked: i/o error for operation: PermissionDenied"
+                      error "./blocked: i/o error: PermissionDenied"
                       file "z"
                     "#,
                 );
@@ -2464,7 +2464,7 @@ fn paths_after_failed_descent() {
                 let mut cursor = builder().min_depth(2).build(tmpdir.path());
                 insta::assert_snapshot!(
                     tmpdir.snapshot().recursive(&mut cursor),
-                    @r#"  error "./blocked: i/o error for operation: PermissionDenied""#,
+                    @r#"  error "./blocked: i/o error: PermissionDenied""#,
                 );
                 assert!(cursor.next().is_none());
 

@@ -422,13 +422,13 @@ impl CursorBuilder {
 ///
 /// * Allocation is minimized. That is, while traversal is not allocation free,
 ///   on average no allocation will be performed per yielded directory entry.
-///   This is because a [`DirEntry`] is borrowed from a `Cursor`, and
-///   internally, buffers are re-used to amortize any other allocation needed.
-///   Some settings, like [`CursorBuilder::max_open`] and
-///   [`CursorBuilder::sort_by`], may have a different allocation profile.
+///   This is because a [`DirEntry`] is borrowed from a `Cursor`, and internally,
+///   buffers are re-used to amortize any other allocation needed. Some settings,
+///   like [`CursorBuilder::max_open`] and [`CursorBuilder::sort_by`], may have a
+///   different allocation profile.
 /// * Entries can provide a [`Dir`] for their parent directory. Where
-///   [`Dir::supports_relative`] returns true, it can be used to access
-///   entries even after the parent is renamed.
+///   [`Dir::supports_relative`] returns true, it can be used to access entries
+///   even after the parent is renamed.
 ///
 /// With handle-relative operations, both traversal APIs can descend into
 /// very long paths while the parent directory handle remains open.
@@ -506,9 +506,9 @@ impl Cursor {
     ///
     /// * A [`DirEntry`] contains information about the directory entry
     ///   itself, such as file type, path, file name and
-    ///   [depth](DirEntry::depth). It borrows data from this `Cursor` to
-    ///   avoid extra allocation, but can be converted into an owned directory
-    ///   entry with [`DirEntry::into_owned`].
+    ///   [depth](DirEntry::depth). It borrows data from this `Cursor` to avoid
+    ///   extra allocation, but can be converted into an owned directory entry
+    ///   with [`DirEntry::into_owned`].
     /// * An optional borrowed [`Dir`] for the directory that yielded the
     ///   entry. Use it to read metadata, remove files or open files in that
     ///   directory. [`Dir::supports_relative`] indicates whether these
@@ -522,10 +522,10 @@ impl Cursor {
     /// * If the number of open descriptors exceeds
     ///   [`CursorBuilder::max_open`], then streams in the traversal's stack
     ///   will get closed and collected into memory. This implies the parent
-    ///   directory is no longer open and thus unavailable to callers. By
-    ///   default there is no effective limit on open directory streams, so
-    ///   this case can only occur when the max open option is explicitly
-    ///   configured *and* is exceeded during traversal.
+    ///   directory is no longer open and thus unavailable to callers. By default
+    ///   there is no effective limit on open directory streams, so this case
+    ///   can only occur when the max open option is explicitly configured *and*
+    ///   is exceeded during traversal.
     ///
     /// # Example
     ///
@@ -1605,7 +1605,7 @@ mod tests {
             tmpdir.snapshot().parent(true).sort(false).recursive(&mut cursor),
             @r#"
               dir "a" parent=false
-              error ".: i/o error for operation: read failed"
+              error ".: i/o error: read failed"
               file "z" parent=false
             dir "." parent=false
             "#,

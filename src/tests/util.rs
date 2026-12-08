@@ -305,16 +305,37 @@ impl<'a> SnapshotBuilder<'a> {
     fn error(&self, err: impl Into<anyhow::Error>) -> String {
         let err: anyhow::Error = err.into();
         // OS error messages can vary by platform, locale and Wine version.
-        err.chain()
-            .map(|cause| match cause.downcast_ref::<io::Error>() {
-                Some(err) if err.raw_os_error().is_some() => {
-                    format!("{:?}", err.kind())
+        let message = match err.downcast_ref::<crate::Error>() {
+            // A `walkdir::Error` already includes its cause, so render
+            // only the stable parts instead of walking the whole chain.
+            Some(err) => match err.io_error() {
+                Some(io) => {
+                    let detail = if io.raw_os_error().is_some() {
+                        format!("i/o error: {:?}", io.kind())
+                    } else {
+                        format!("i/o error: {io}")
+                    };
+                    match err.path() {
+                        Some(path) => {
+                            format!("{}: {detail}", path.display())
+                        }
+                        None => detail,
+                    }
                 }
-                _ => cause.to_string(),
-            })
-            .collect::<Vec<_>>()
-            .join(": ")
-            .replace(self.root.to_string_lossy().as_ref(), ".")
+                None => err.to_string(),
+            },
+            None => err
+                .chain()
+                .map(|cause| match cause.downcast_ref::<io::Error>() {
+                    Some(err) if err.raw_os_error().is_some() => {
+                        format!("{:?}", err.kind())
+                    }
+                    _ => cause.to_string(),
+                })
+                .collect::<Vec<_>>()
+                .join(": "),
+        };
+        message.replace(self.root.to_string_lossy().as_ref(), ".")
     }
 
     fn relative_path(&self, path: &Path) -> PathBuf {

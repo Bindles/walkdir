@@ -94,7 +94,7 @@ fn symlinks() {
         ),
         @r#"
     dir "."
-      error "./broken-link: i/o error for operation: NotFound"
+      error "./broken-link: i/o error: NotFound"
       dir "directory-link"
         dir "directory-link/child"
       file "file-link"

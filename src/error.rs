@@ -141,11 +141,11 @@ impl error::Error for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.inner {
-            ErrorInner::Io { path: None, .. } => {
-                write!(f, "i/o error for operation")
+            ErrorInner::Io { path: None, ref err } => {
+                write!(f, "i/o error: {err}")
             }
-            ErrorInner::Io { path: Some(ref path), .. } => {
-                write!(f, "{}: i/o error for operation", path.display())
+            ErrorInner::Io { path: Some(ref path), ref err } => {
+                write!(f, "{}: i/o error: {err}", path.display())
             }
             ErrorInner::Loop { ref ancestor, ref child } => write!(
                 f,
@@ -202,5 +202,28 @@ impl<T> ErrorContext<T> for Result<T, Error> {
             }
             err
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{io, path::PathBuf};
+
+    use super::Error;
+
+    #[test]
+    fn display_includes_path_and_io_cause() {
+        let err = Error::from_path(
+            1,
+            PathBuf::from("foo"),
+            io::Error::other("disk on fire"),
+        );
+        assert_eq!(err.to_string(), "foo: i/o error: disk on fire");
+    }
+
+    #[test]
+    fn display_without_path_includes_io_cause() {
+        let err = Error::from_io(0, io::Error::other("disk on fire"));
+        assert_eq!(err.to_string(), "i/o error: disk on fire");
     }
 }
