@@ -41,7 +41,10 @@ Using just [`std::fs::read_dir`], it's not that difficult to implement your own
 recursive directory traversal (without actually using recursion):
 
 ```
-use std::{io, path::{Path, PathBuf}};
+use std::{
+    io,
+    path::{Path, PathBuf},
+};
 
 fn list_files_recursively(dir: &Path) -> io::Result<Vec<PathBuf>> {
     let mut res = Vec::new();
@@ -63,23 +66,23 @@ fn list_files_recursively(dir: &Path) -> io::Result<Vec<PathBuf>> {
 
 There are a few different issues with this implementation that walkdir solves:
 
-* The above does a _breadth first_ traversal where as walkdir always does a
-_depth first_ traversal. A breadth first traversal will typically use more
-memory because directory trees tend to be wider than they are deeper.
+* The above does a _breadth first_ traversal whereas walkdir always does a
+  _depth first_ traversal. A breadth first traversal will typically use more
+  memory because directory trees tend to be wider than they are deeper.
 * walkdir supports many more configuration options to change the behavior of
-traversal. For example, the above code will not follow symbolic links---as
-walkdir also does not do by default---but switching walkdir to follow symbolic
-links is a simple configuration switch via [`WalkDir::follow_links`]. Adjusting
-the above code to do this is non-trivial because symbolic links can form a
-loop. walkdir will automatically do loop detection for you and yield an error
-if it occurs.
-* The above code is not robust with respect to renaming of directories (at any
-depth) during traversal. walkdir is by using APIs such as `openat` on Unix and
-the analogous routines on Windows.
+  traversal. For example, the above code will not follow symbolic links---as
+  walkdir also does not do by default---but switching walkdir to follow
+  symbolic links is a simple configuration switch via
+  [`WalkDir::follow_links`]. Adjusting the above code to do this is
+  non-trivial because symbolic links can form a loop. walkdir will
+  automatically do loop detection for you and yield an error if it occurs.
+* The above code is not robust with respect to renaming of directories (at
+  any depth) during traversal. walkdir is by using APIs such as `openat` on
+  Unix and the analogous routines on Windows.
 
 In summary, if you don't need the robustness and customization offered by
 walkdir, then a simple solution like that above may work. But if you need to
-do much beyond or that, or want to be as efficient and robust as possible,
+do much beyond that, or want to be as efficient and robust as possible,
 then walkdir is likely a better fit.
 
 # Types

@@ -282,7 +282,7 @@ impl<'a> SnapshotBuilder<'a> {
         };
         let mut line = format!("{kind} {}", format_snapshot_path(&path));
         if self.file_name
-            && (depth.map_or(false, |depth| depth > 0) || self.root_file_name)
+            && (depth.is_some_and(|depth| depth > 0) || self.root_file_name)
         {
             let name = self.relative_path(Path::new(file_name));
             line.push_str(&format!(
@@ -382,11 +382,11 @@ pub fn symlink_file_works() -> bool {
             format!("error creating file {} for link test", foo.display())
         })
         .unwrap();
-    if let Err(_) = symlink_file(&foo, &foolink) {
+    if symlink_file(&foo, &foolink).is_err() {
         WORKS.store(2, Ordering::SeqCst);
         return false;
     }
-    if let Err(_) = fs::read(&foolink) {
+    if fs::read(&foolink).is_err() {
         WORKS.store(2, Ordering::SeqCst);
         return false;
     }

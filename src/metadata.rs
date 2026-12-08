@@ -211,6 +211,12 @@ impl OpenOptions {
     }
 }
 
+impl Default for OpenOptions {
+    fn default() -> OpenOptions {
+        OpenOptions::new()
+    }
+}
+
 /// Metadata information about a file.
 ///
 /// # Comparison with the standard library `Metadata`
@@ -305,6 +311,26 @@ impl Metadata {
     /// ```
     pub fn len(&self) -> u64 {
         self.0.len()
+    }
+
+    /// Returns true when the file's length is zero bytes.
+    ///
+    /// This is equivalent to `self.len() == 0`. A directory can report a
+    /// non-zero length, so this is not a test for an empty directory.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use std::path::Path;
+    ///
+    /// let metadata = walkdir::metadata(Path::new("foo.txt"))?;
+    /// if metadata.is_empty() {
+    ///     println!("foo.txt is empty");
+    /// }
+    /// # Ok::<(), std::io::Error>(())
+    /// ```
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
     }
 
     /// Returns the access permissions recorded for this file.

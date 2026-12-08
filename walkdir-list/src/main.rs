@@ -91,11 +91,13 @@ struct Recursive {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum RecursiveBackend {
+    /// Use the top-level API from this version of walkdir.
     #[value(name = "walkdir3")]
     WalkDir3,
     /// Use the published walkdir 2.x crate.
     #[value(name = "walkdir2")]
     WalkDir2,
+    /// Use the lower level cursor API from this version of walkdir.
     Cursor,
 }
 
@@ -111,7 +113,9 @@ struct Shallow {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum ShallowBackend {
+    /// Use the lower level directory cursor from this version of walkdir.
     Cursor,
+    /// Use `std::fs::read_dir`.
     Std,
     /// Use the published walkdir 2.x crate.
     #[value(name = "walkdir2")]

@@ -374,8 +374,8 @@ impl Dir {
     ///
     /// # Errors
     ///
-    /// If there was a problem opening the directory, or if the given path
-    /// contains a `NUL` byte, then an error is returned.
+    /// Returns an error if the path cannot be resolved or its metadata
+    /// cannot be read.
     ///
     /// # Example
     ///
@@ -397,8 +397,8 @@ impl Dir {
     ///
     /// # Errors
     ///
-    /// If there was a problem opening the directory, or if the given path
-    /// contains a `NUL` byte, then an error is returned.
+    /// Returns an error if the path cannot be resolved or its metadata
+    /// cannot be read.
     ///
     /// # Example
     ///
@@ -420,6 +420,9 @@ impl Dir {
     /// Changes the permissions of a path relative to this directory.
     ///
     /// Symbolic links are followed. Absolute paths are used as given.
+    ///
+    /// # Errors
+    ///
     /// Returns an error if the path cannot be resolved or its permissions
     /// cannot be changed.
     ///

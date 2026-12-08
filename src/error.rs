@@ -9,10 +9,10 @@ use std::{
 /// particular, it adds the following information:
 ///
 /// * The depth at which the error occurred in the file tree, relative to the
-/// root.
-/// * The path, if any, associated with the IO error.
-/// * An indication that a loop occurred when following symbolic links. In this
-/// case, there is no underlying IO error.
+///   root.
+/// * The path, if any, associated with the I/O error.
+/// * An indication that a loop occurred when following symbolic links. In
+///   this case, there is no underlying I/O error.
 ///
 /// To maintain good ergonomics, this type has a
 /// [`impl From<Error> for std::io::Error`][impl] defined which preserves the
@@ -36,8 +36,8 @@ enum ErrorInner {
 impl Error {
     /// Returns the path associated with this error if one exists.
     ///
-    /// For example, if an error occurred while opening a directory handle,
-    /// the error will include the path passed to [`std::fs::read_dir`].
+    /// For example, if an error occurred while reading a directory, the
+    /// error includes the path of that directory.
     pub fn path(&self) -> Option<&Path> {
         match self.inner {
             ErrorInner::Io { path: None, .. } => None,
@@ -71,7 +71,7 @@ impl Error {
         self.depth
     }
 
-    /// Inspect the original [`io::Error`] if there is one.
+    /// Returns the original [`io::Error`], if there is one.
     ///
     /// [`None`] is returned if the [`Error`] doesn't correspond to an
     /// [`io::Error`]. This might happen, for example, when the error was
@@ -94,8 +94,7 @@ impl Error {
         }
     }
 
-    /// Similar to [`io_error`](Error::io_error) except consumes self to
-    /// convert to the original [`io::Error`] if one exists.
+    /// Consumes self and returns the original [`io::Error`], if one exists.
     pub fn into_io_error(self) -> Option<io::Error> {
         match self.inner {
             ErrorInner::Io { err, .. } => Some(err),

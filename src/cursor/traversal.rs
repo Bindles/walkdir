@@ -43,6 +43,7 @@ impl CursorBuilder {
     /// A builder is only needed when you need a non-default configuration.
     /// For a default configuration, use the convenience constructor,
     /// [`Cursor::new`], instead.
+    #[must_use]
     pub fn new() -> CursorBuilder {
         CursorBuilder::default()
     }
@@ -53,6 +54,7 @@ impl CursorBuilder {
     /// It is legal to pass a path to a regular file instead of a directory.
     /// In the case of a regular file, the `Cursor` will yield exactly one
     /// entry corresponding to that file.
+    #[must_use]
     pub fn build<P: Into<PathBuf>>(self, root: P) -> Cursor {
         self.build_inner(None, root.into())
     }
@@ -92,6 +94,7 @@ impl CursorBuilder {
     /// }
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
+    #[must_use]
     pub fn build_at<P: Into<PathBuf>>(self, parent: Dir, name: P) -> Cursor {
         self.build_inner(Some(parent), name.into())
     }
@@ -128,6 +131,7 @@ impl CursorBuilder {
     ///
     /// A root symlink to a directory is also yielded after its target's
     /// contents, even when `follow_links` is disabled.
+    #[must_use]
     pub fn contents_first(mut self, yes: bool) -> CursorBuilder {
         self.opt.contents_first = yes;
         self
@@ -147,12 +151,13 @@ impl CursorBuilder {
     ///
     /// A symlink at the traversal root is always followed for traversal,
     /// unless [`CursorBuilder::follow_root_links`] is disabled. This
-    /// setting controls whether non-root entries describes the link or its
+    /// setting controls whether non-root entries describe the link or its
     /// target.
     ///
     /// When disabled, opening a child directory rejects a symlink in place
     /// of that child. On path-based platforms, this check can race with
     /// opening the directory. See [`Dir::supports_relative`].
+    #[must_use]
     pub fn follow_links(mut self, yes: bool) -> CursorBuilder {
         self.opt.follow_links = yes;
         self
@@ -166,6 +171,7 @@ impl CursorBuilder {
     ///
     /// When enabled, [`CursorBuilder::follow_links`] controls whether the
     /// root entry describes the link or its target.
+    #[must_use]
     pub fn follow_root_links(mut self, yes: bool) -> CursorBuilder {
         self.opt.follow_root_links = yes;
         self
@@ -179,6 +185,7 @@ impl CursorBuilder {
     /// Entries shallower than this depth are skipped, but their directories
     /// are still traversed. Errors encountered along the way are still yielded.
     /// If this exceeds the maximum depth, no successful entries are yielded.
+    #[must_use]
     pub fn min_depth(mut self, depth: usize) -> CursorBuilder {
         self.opt.min_depth = depth;
         self
@@ -191,6 +198,7 @@ impl CursorBuilder {
     ///
     /// Directories at this depth are yielded without reading their contents.
     /// A maximum depth of `0` yields only the root.
+    #[must_use]
     pub fn max_depth(mut self, depth: usize) -> CursorBuilder {
         self.opt.max_depth = depth;
         self
@@ -219,13 +227,13 @@ impl CursorBuilder {
     /// [`CursorBuilder::follow_links`] is disabled. Buffered entries can still
     /// be yielded.
     ///
-    /// This setting represents a trade off between scarce resources (file
+    /// This setting represents a trade-off between scarce resources (file
     /// descriptors), memory and correct handling of file operations by using
     /// a parent file descriptor. Namely, when the maximum number of file
     /// descriptors is reached and a new directory needs to be opened to
     /// continue iteration, then a previous directory handle is closed and
     /// has its unyielded entries stored in memory. In practice, this is a
-    /// satisfying trade off because it scales with respect to the depth of
+    /// satisfying trade-off because it scales with respect to the depth of
     /// your file tree. Therefore, low values (even 1) are acceptable. However,
     /// if you need to be robust against concurrent changes to the tree during
     /// traversal, then this could be unacceptable.
@@ -240,6 +248,7 @@ impl CursorBuilder {
     ///
     /// Regardless of this setting, the maximum number of open file descriptors
     /// is always proportional to the depth of the directory tree.
+    #[must_use]
     pub fn max_open(mut self, count: usize) -> CursorBuilder {
         self.opt.max_open = count;
         self
@@ -256,6 +265,7 @@ impl CursorBuilder {
     ///
     /// On other platforms, enabling this option yields an error when traversal
     /// attempts to descend into the root directory.
+    #[must_use]
     pub fn same_file_system(mut self, yes: bool) -> CursorBuilder {
         self.opt.same_file_system = yes;
         self
@@ -300,6 +310,7 @@ impl CursorBuilder {
     /// assert_eq!(cursor.next().unwrap()?.dir_entry().file_name(), "a.txt");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by<F>(mut self, cmp: F) -> CursorBuilder
     where
         F: FnMut(&CursorEntry<'_>, &CursorEntry<'_>) -> Ordering
@@ -339,6 +350,7 @@ impl CursorBuilder {
     /// assert_eq!(cursor.next().unwrap()?.dir_entry().file_name(), "z.txt");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by_file_name(mut self) -> CursorBuilder {
         self.opt.sorter = Some(Sorter::FileName);
         self
@@ -376,6 +388,7 @@ impl CursorBuilder {
     /// assert_eq!(cursor.next().unwrap()?.dir_entry().file_name(), "a.txt");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by_key<K, F>(self, mut key: F) -> CursorBuilder
     where
         F: FnMut(&CursorEntry<'_>) -> K + Send + Sync + 'static,
@@ -408,14 +421,14 @@ impl CursorBuilder {
 /// advantages:
 ///
 /// * Allocation is minimized. That is, while traversal is not allocation free,
-/// on average no allocation will be performed per yielded directory entry.
-/// This is because a [`DirEntry`] is borrowed from a `Cursor`, and internally,
-/// buffers are re-used to amortize any other allocation needed. Some settings,
-/// like [`CursorBuilder::max_open`] and [`CursorBuilder::sort_by`], may have a
-/// different allocation profile.
+///   on average no allocation will be performed per yielded directory entry.
+///   This is because a [`DirEntry`] is borrowed from a `Cursor`, and
+///   internally, buffers are re-used to amortize any other allocation needed.
+///   Some settings, like [`CursorBuilder::max_open`] and
+///   [`CursorBuilder::sort_by`], may have a different allocation profile.
 /// * Entries can provide a [`Dir`] for their parent directory. Where
-/// [`Dir::supports_relative`] returns true, it can be used to access entries
-/// even after the parent is renamed.
+///   [`Dir::supports_relative`] returns true, it can be used to access
+///   entries even after the parent is renamed.
 ///
 /// With handle-relative operations, both traversal APIs can descend into
 /// very long paths while the parent directory handle remains open.
@@ -474,6 +487,7 @@ impl Cursor {
     ///
     /// This is a convenience routine for
     /// [`Cursor::builder().build(..)`](CursorBuilder::build).
+    #[must_use]
     pub fn new<P: Into<PathBuf>>(root: P) -> Cursor {
         Cursor::builder().build(root)
     }
@@ -481,6 +495,7 @@ impl Cursor {
     /// Creates a new `CursorBuilder`.
     ///
     /// This is a convenience routine for [`CursorBuilder::new`].
+    #[must_use]
     pub fn builder() -> CursorBuilder {
         CursorBuilder::new()
     }
@@ -490,27 +505,27 @@ impl Cursor {
     /// The returned [`CursorEntry`] provides the following information.
     ///
     /// * A [`DirEntry`] contains information about the directory entry
-    /// itself, such as file type, path, file name and
-    /// [depth](DirEntry::depth). It borrows data from this `Cursor` to avoid
-    /// extra allocation, but can be converted into an owned directory entry
-    /// with [`DirEntry::into_owned`].
+    ///   itself, such as file type, path, file name and
+    ///   [depth](DirEntry::depth). It borrows data from this `Cursor` to
+    ///   avoid extra allocation, but can be converted into an owned directory
+    ///   entry with [`DirEntry::into_owned`].
     /// * An optional borrowed [`Dir`] for the directory that yielded the
-    /// entry. Use it to read metadata, remove files or open files in that
-    /// directory. [`Dir::supports_relative`] indicates whether these
-    /// operations are resolved through a directory handle.
+    ///   entry. Use it to read metadata, remove files or open files in that
+    ///   directory. [`Dir::supports_relative`] indicates whether these
+    ///   operations are resolved through a directory handle.
     ///
     /// One thing to be careful of is that a [`Dir`] isn't always available on
     /// a `CursorEntry`. There are two cases where this happens:
     ///
     /// * The root entry has a parent only when starting the traversal with
-    /// [`CursorBuilder::build_at`].
+    ///   [`CursorBuilder::build_at`].
     /// * If the number of open descriptors exceeds
-    /// [`CursorBuilder::max_open`], then streams in the traversal's stack
-    /// will get closed and collected into memory. This implies the parent
-    /// directory is no longer open and thus unavailable to callers. By default
-    /// there is no effective limit on open directory streams, so this case
-    /// can only occur when the max open option is explicitly configured *and*
-    /// is exceeded during traversal.
+    ///   [`CursorBuilder::max_open`], then streams in the traversal's stack
+    ///   will get closed and collected into memory. This implies the parent
+    ///   directory is no longer open and thus unavailable to callers. By
+    ///   default there is no effective limit on open directory streams, so
+    ///   this case can only occur when the max open option is explicitly
+    ///   configured *and* is exceeded during traversal.
     ///
     /// # Example
     ///
@@ -1042,7 +1057,7 @@ impl Cursor {
     }
 
     fn new_cursor_buffer(&mut self) -> DirCursorBuffer {
-        self.free_buffers.pop().unwrap_or_else(|| DirCursorBuffer::new())
+        self.free_buffers.pop().unwrap_or_else(DirCursorBuffer::new)
     }
 }
 
@@ -1446,6 +1461,22 @@ impl Default for Options {
     }
 }
 
+/// The comparator stored in [`Sorter::Compare`].
+type CompareFn = Box<
+    dyn FnMut(&CursorEntry<'_>, &CursorEntry<'_>) -> Ordering
+        + Send
+        + Sync
+        + 'static,
+>;
+
+/// The batch sorter stored in [`Sorter::Batch`].
+type BatchFn = Box<
+    dyn FnMut(Vec<DirEntry<'static>>) -> Vec<DirEntry<'static>>
+        + Send
+        + Sync
+        + 'static,
+>;
+
 /// Orders a directory's buffered children before traversal yields them.
 enum Sorter {
     /// Set by [`CursorBuilder::sort_by_file_name`]. Compares buffered
@@ -1453,24 +1484,10 @@ enum Sorter {
     FileName,
     /// Set by [`CursorBuilder::sort_by`]. Each comparison borrows two
     /// entries and gives the comparator access to their parent directory.
-    Compare(
-        Box<
-            dyn FnMut(&CursorEntry<'_>, &CursorEntry<'_>) -> Ordering
-                + Send
-                + Sync
-                + 'static,
-        >,
-    ),
+    Compare(CompareFn),
     /// Set by [`CursorBuilder::sort_batch`] for [`crate::WalkDir::sort_by`].
     /// The batch owns each entry's full path for the duration of the sort.
-    Batch(
-        Box<
-            dyn FnMut(Vec<DirEntry<'static>>) -> Vec<DirEntry<'static>>
-                + Send
-                + Sync
-                + 'static,
-        >,
-    ),
+    Batch(BatchFn),
 }
 
 impl Sorter {

@@ -55,9 +55,9 @@ smooth, there are some worth highlighting:
 to become master of its own destiny. Specifically, walkdir defines its own
 `Metadata`, `FileType`, `Permissions` and `OpenOptions` types that are meant to
 be mirrors of the corresponding types in `std::fs`. This may cause problems
-for upgrading if you were relying on walkdir to return the `std:fs` types.
+for upgrading if you were relying on walkdir to return the `std::fs` types.
 There is no way to convert between std's types and walkdir's types, so if you
-must need both, you may need to introduce your own abstraction such as a trait
+need both, you may need to introduce your own abstraction such as a trait
 or an enum.
 * The top-level `walkdir::Result` alias has been removed.
 * `WalkDir::max_open` no longer defaults to a small but reasonable number.

@@ -157,8 +157,7 @@ impl Metadata {
 
     pub(crate) fn modified(&self) -> io::Result<SystemTime> {
         if self.last_write_time == 0 {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
+            Err(io::Error::other(
                 "last write time is not available on this platform currently",
             ))
         } else {
@@ -168,8 +167,7 @@ impl Metadata {
 
     pub(crate) fn accessed(&self) -> io::Result<SystemTime> {
         if self.last_access_time == 0 {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
+            Err(io::Error::other(
                 "last access time is not available on this platform currently",
             ))
         } else {
@@ -179,8 +177,7 @@ impl Metadata {
 
     pub(crate) fn created(&self) -> io::Result<SystemTime> {
         if self.creation_time == 0 {
-            Err(io::Error::new(
-                io::ErrorKind::Other,
+            Err(io::Error::other(
                 "creation time is not available on this platform currently",
             ))
         } else {
@@ -397,8 +394,8 @@ fn get_reparse_tag(handle: BorrowedHandle<'_>) -> io::Result<u32> {
     }
     // SAFETY: CreateEventW returned a non-null owned event handle.
     let event = unsafe { OwnedHandle::from_raw_handle(event) };
-    let mut overlapped = OVERLAPPED::default();
-    overlapped.hEvent = event.as_raw_handle();
+    let mut overlapped =
+        OVERLAPPED { hEvent: event.as_raw_handle(), ..Default::default() };
 
     let mut buf = [0; MAXIMUM_REPARSE_DATA_BUFFER_SIZE as usize];
     let mut num_bytes = 0;
@@ -436,8 +433,7 @@ fn get_reparse_tag(handle: BorrowedHandle<'_>) -> io::Result<u32> {
         }
     }
     if num_bytes < 4 {
-        return Err(io::Error::new(
-            io::ErrorKind::Other,
+        return Err(io::Error::other(
             "too few bytes returned by DeviceIoControl",
         ));
     }

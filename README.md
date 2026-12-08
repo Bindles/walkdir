@@ -66,7 +66,7 @@ for entry in WalkDir::new("foo").follow_links(true) {
 }
 ```
 
-### Example: skip hidden files and directories efficiently on unix
+### Example: skip hidden files and directories efficiently
 
 This uses the `filter_entry` iterator adapter to avoid yielding hidden files
 and directories efficiently:

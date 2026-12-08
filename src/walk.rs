@@ -128,6 +128,7 @@ impl WalkDir {
     /// By default, a directory is the first item yielded and a file is the
     /// only item yielded. A root symlink is followed for traversal by
     /// default. See [`WalkDir::follow_root_links`].
+    #[must_use]
     pub fn new<P: AsRef<Path>>(root: P) -> WalkDir {
         WalkDir {
             root: root.as_ref().to_path_buf(),
@@ -177,6 +178,7 @@ impl WalkDir {
     /// assert_eq!(output_tree(walk), expected.trim_start_matches('\n'));
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn contents_first(mut self, yes: bool) -> WalkDir {
         self.builder = self.builder.contents_first(yes);
         self
@@ -218,6 +220,7 @@ impl WalkDir {
     /// assert_eq!(output_tree(walk), expected.trim_start_matches('\n'));
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn min_depth(mut self, depth: usize) -> WalkDir {
         self.builder = self.builder.min_depth(depth);
         self
@@ -259,6 +262,7 @@ impl WalkDir {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn max_depth(mut self, depth: usize) -> WalkDir {
         self.builder = self.builder.max_depth(depth);
         self
@@ -367,6 +371,7 @@ impl WalkDir {
     /// assert_eq!(output_tree(walk), expected.trim_start_matches('\n'));
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn follow_links(mut self, yes: bool) -> WalkDir {
         self.builder = self.builder.follow_links(yes);
         self
@@ -411,6 +416,7 @@ impl WalkDir {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn follow_root_links(mut self, yes: bool) -> WalkDir {
         self.builder = self.builder.follow_root_links(yes);
         self
@@ -455,6 +461,7 @@ impl WalkDir {
     /// assert_eq!(output_tree(walk), layout);
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn max_open(mut self, count: usize) -> WalkDir {
         self.builder = self.builder.max_open(count);
         self
@@ -521,6 +528,7 @@ impl WalkDir {
     ///   null
     /// ");
     /// ```
+    #[must_use]
     pub fn same_file_system(mut self, yes: bool) -> WalkDir {
         self.builder = self.builder.same_file_system(yes);
         self
@@ -571,6 +579,7 @@ impl WalkDir {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by<F>(mut self, mut cmp: F) -> WalkDir
     where
         F: FnMut(&DirEntry, &DirEntry) -> Ordering + Send + Sync + 'static,
@@ -619,6 +628,7 @@ impl WalkDir {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by_file_name(mut self) -> WalkDir {
         self.builder = self.builder.sort_by_file_name();
         self
@@ -661,6 +671,7 @@ impl WalkDir {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn sort_by_key<K, F>(self, mut key: F) -> WalkDir
     where
         F: FnMut(&DirEntry) -> K + Send + Sync + 'static,
@@ -799,6 +810,7 @@ impl IntoIter {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn filter_entry<P>(self, predicate: P) -> FilterEntry<P>
     where
         P: FnMut(&DirEntry) -> bool,
@@ -853,6 +865,7 @@ impl IntoIter {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn try_filter_entry<P, E>(self, predicate: P) -> TryFilterEntry<P>
     where
         P: FnMut(&DirEntry) -> Result<bool, E>,
@@ -999,6 +1012,7 @@ impl<P: FnMut(&DirEntry) -> bool> FilterEntry<P> {
     /// ");
     /// # Ok::<(), anyhow::Error>(())
     /// ```
+    #[must_use]
     pub fn filter_entry<Q>(
         self,
         mut predicate: Q,
@@ -1014,6 +1028,7 @@ impl<P: FnMut(&DirEntry) -> bool> FilterEntry<P> {
     ///
     /// The new predicate runs only for entries accepted by the existing
     /// predicate. See [`IntoIter::try_filter_entry`] for error handling.
+    #[must_use]
     pub fn try_filter_entry<Q, E>(
         self,
         mut predicate: Q,
@@ -1075,6 +1090,7 @@ where
     ///
     /// The new predicate runs only when the existing predicate returns
     /// `Ok(true)`.
+    #[must_use]
     pub fn filter_entry<Q>(
         self,
         mut predicate: Q,
@@ -1092,6 +1108,7 @@ where
     ///
     /// The new predicate runs only when the existing predicate returns
     /// `Ok(true)`. See [`IntoIter::try_filter_entry`] for error handling.
+    #[must_use]
     pub fn try_filter_entry<Q>(
         self,
         mut predicate: Q,
